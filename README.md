@@ -54,7 +54,7 @@ Ejecutarlos en orden, del 01 al 07. El 04 tarda unos 20 minutos (Optuna). Con se
 
 Experimento `rain-tomorrow-australia`, con 75 runs: 2 baselines, 4 búsquedas de Optuna con 64 trials anidados, 4 `best-*` y la evaluación en test. Los baselines y los `best-*` guardan parámetros, semilla, hash de los datos, métricas de validación, tiempos, tags, gráficos de evaluación, curvas de entrenamiento, importancia de variables, el pipeline, la firma y un ejemplo de entrada. Cada búsqueda guarda sus gráficas de Optuna (historia, importancia de hiperparámetros, slice y coordenadas paralelas).
 
-`mlflow.db` y `mlartifacts/` no están en el repo. Van en `mlflow-evidencia.zip` en Releases: se descomprime en la raíz y se levanta el servidor con el comando de arriba. Hay capturas de la UI en `reports/mlflow_ui/`.
+`mlflow.db` y `mlartifacts/` no están en el repo. Van en [`mlflow-evidencia.zip`](https://github.com/Ericson3100/australia-rain-mlops/releases/download/v1.0/mlflow-evidencia.zip) (Release v1.0): se descomprime en la raíz y se levanta el servidor con el comando de arriba. Hay capturas de la UI en `reports/mlflow_ui/`.
 
 ## Inferencia
 
