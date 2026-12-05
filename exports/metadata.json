@@ -1,0 +1,66 @@
+{
+  "model_uri": "runs:/dc9888b178eb42528143ef216962f91e/model",
+  "run_name": "best-mlp",
+  "algorithm": "mlp",
+  "params": {
+    "model__hidden_layer_sizes": "[128]",
+    "model__alpha": "0.0020597335357437196",
+    "model__learning_rate_init": "0.00014063366777718192",
+    "model__batch_size": "512"
+  },
+  "threshold": 0.2931118694796022,
+  "val_pr_auc": 0.7425,
+  "test": {
+    "test_pr_auc": 0.7437,
+    "test_roc_auc": 0.8849,
+    "test_f1": 0.646,
+    "test_precision": 0.7299,
+    "test_recall": 0.5794,
+    "test_accuracy": 0.8546,
+    "test_brier": 0.1048,
+    "test_thr_pr_auc": 0.7437,
+    "test_thr_roc_auc": 0.8849,
+    "test_thr_f1": 0.6646,
+    "test_thr_precision": 0.6078,
+    "test_thr_recall": 0.7333,
+    "test_thr_accuracy": 0.8306,
+    "test_thr_brier": 0.1048
+  },
+  "dataset_sha256": "573fd715cd69fcacc4df32024d823b450ae3edaae7e8ff2eeb623adbed424014",
+  "input_columns": [
+    "Date",
+    "Location",
+    "MinTemp",
+    "MaxTemp",
+    "Rainfall",
+    "Evaporation",
+    "Sunshine",
+    "WindGustDir",
+    "WindGustSpeed",
+    "WindDir9am",
+    "WindDir3pm",
+    "WindSpeed9am",
+    "WindSpeed3pm",
+    "Humidity9am",
+    "Humidity3pm",
+    "Pressure9am",
+    "Pressure3pm",
+    "Cloud9am",
+    "Cloud3pm",
+    "Temp9am",
+    "Temp3pm",
+    "RainToday"
+  ],
+  "skops_trusted_types": [
+    "numpy.dtype",
+    "src.features.WeatherFeatures",
+    "sklearn.tree._tree.Tree",
+    "sklearn.ensemble._hist_gradient_boosting.predictor.TreePredictor",
+    "sklearn.neural_network._stochastic_optimizers.AdamOptimizer"
+  ],
+  "versions": {
+    "python": "3.11.18",
+    "mlflow": "3.18.0",
+    "scikit-learn": "1.7.2"
+  }
+}

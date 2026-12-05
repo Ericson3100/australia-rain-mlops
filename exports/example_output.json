@@ -1,0 +1,24 @@
+{
+  "model_uri": "runs:/dc9888b178eb42528143ef216962f91e/model",
+  "threshold": 0.2931118694796022,
+  "predictions": [
+    {
+      "Date": "2026-06-10",
+      "Location": "Sydney",
+      "probability": 0.916,
+      "rain_tomorrow": "Yes"
+    },
+    {
+      "Date": "2026-01-18",
+      "Location": "AliceSprings",
+      "probability": 0.002,
+      "rain_tomorrow": "No"
+    },
+    {
+      "Date": "2026-08-03",
+      "Location": "Ballarat",
+      "probability": 0.915,
+      "rain_tomorrow": "Yes"
+    }
+  ]
+}

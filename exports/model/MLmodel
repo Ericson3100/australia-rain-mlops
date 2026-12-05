@@ -1,0 +1,57 @@
+artifact_path: mlflow-artifacts:/1/models/m-66748cc12b02415795853e6931154456/artifacts
+flavors:
+  python_function:
+    code: code
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.skops
+    predict_fn: predict_proba
+    python_version: 3.11.18
+  sklearn:
+    code: code
+    pickled_model: model.skops
+    serialization_format: skops
+    sklearn_version: 1.7.2
+    skops_trusted_types:
+    - numpy.dtype
+    - src.features.WeatherFeatures
+    - sklearn.tree._tree.Tree
+    - sklearn.ensemble._hist_gradient_boosting.predictor.TreePredictor
+    - sklearn.neural_network._stochastic_optimizers.AdamOptimizer
+is_signature_from_type_hint: false
+mlflow_version: 3.18.0
+model_id: m-66748cc12b02415795853e6931154456
+model_size_bytes: 893077
+model_uuid: m-66748cc12b02415795853e6931154456
+prompts: null
+run_id: dc9888b178eb42528143ef216962f91e
+saved_input_example_info:
+  artifact_path: input_example.json
+  pandas_orient: split
+  serving_input_path: serving_input_example.json
+  type: dataframe
+signature:
+  inputs: '[{"type": "string", "name": "Date", "required": true}, {"type": "string",
+    "name": "Location", "required": true}, {"type": "double", "name": "MinTemp", "required":
+    false}, {"type": "double", "name": "MaxTemp", "required": false}, {"type": "double",
+    "name": "Rainfall", "required": false}, {"type": "double", "name": "Evaporation",
+    "required": false}, {"type": "double", "name": "Sunshine", "required": false},
+    {"type": "string", "name": "WindGustDir", "required": false}, {"type": "double",
+    "name": "WindGustSpeed", "required": false}, {"type": "string", "name": "WindDir9am",
+    "required": false}, {"type": "string", "name": "WindDir3pm", "required": false},
+    {"type": "double", "name": "WindSpeed9am", "required": false}, {"type": "double",
+    "name": "WindSpeed3pm", "required": false}, {"type": "double", "name": "Humidity9am",
+    "required": false}, {"type": "double", "name": "Humidity3pm", "required": false},
+    {"type": "double", "name": "Pressure9am", "required": false}, {"type": "double",
+    "name": "Pressure3pm", "required": false}, {"type": "double", "name": "Cloud9am",
+    "required": false}, {"type": "double", "name": "Cloud3pm", "required": false},
+    {"type": "double", "name": "Temp9am", "required": false}, {"type": "double", "name":
+    "Temp3pm", "required": false}, {"type": "string", "name": "RainToday", "required":
+    false}]'
+  outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "float64", "shape": [-1,
+    2]}}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-05 15:14:24.322892'

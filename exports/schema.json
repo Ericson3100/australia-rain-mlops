@@ -1,0 +1,260 @@
+{
+  "input": [
+    {
+      "name": "Date",
+      "type": "string",
+      "format": "YYYY-MM-DD",
+      "nullable": false
+    },
+    {
+      "name": "Location",
+      "type": "string",
+      "nullable": false,
+      "categories": [
+        "Adelaide",
+        "Albany",
+        "Albury",
+        "AliceSprings",
+        "BadgerysCreek",
+        "Ballarat",
+        "Bendigo",
+        "Brisbane",
+        "Cairns",
+        "Canberra",
+        "Cobar",
+        "CoffsHarbour",
+        "Dartmoor",
+        "Darwin",
+        "GoldCoast",
+        "Hobart",
+        "Katherine",
+        "Launceston",
+        "Melbourne",
+        "MelbourneAirport",
+        "Mildura",
+        "Moree",
+        "MountGambier",
+        "MountGinini",
+        "Newcastle",
+        "Nhil",
+        "NorahHead",
+        "NorfolkIsland",
+        "Nuriootpa",
+        "PearceRAAF",
+        "Penrith",
+        "Perth",
+        "PerthAirport",
+        "Portland",
+        "Richmond",
+        "Sale",
+        "SalmonGums",
+        "Sydney",
+        "SydneyAirport",
+        "Townsville",
+        "Tuggeranong",
+        "Uluru",
+        "WaggaWagga",
+        "Walpole",
+        "Watsonia",
+        "Williamtown",
+        "Witchcliffe",
+        "Wollongong",
+        "Woomera"
+      ]
+    },
+    {
+      "name": "MinTemp",
+      "type": "number",
+      "nullable": true,
+      "train_min": -8.5,
+      "train_max": 33.9
+    },
+    {
+      "name": "MaxTemp",
+      "type": "number",
+      "nullable": true,
+      "train_min": -4.1,
+      "train_max": 48.1
+    },
+    {
+      "name": "Rainfall",
+      "type": "number",
+      "nullable": true,
+      "train_min": 0.0,
+      "train_max": 371.0
+    },
+    {
+      "name": "Evaporation",
+      "type": "number",
+      "nullable": true,
+      "train_min": 0.0,
+      "train_max": 82.4
+    },
+    {
+      "name": "Sunshine",
+      "type": "number",
+      "nullable": true,
+      "train_min": 0.0,
+      "train_max": 14.3
+    },
+    {
+      "name": "WindGustDir",
+      "type": "string",
+      "nullable": true,
+      "categories": [
+        "E",
+        "ENE",
+        "ESE",
+        "N",
+        "NE",
+        "NNE",
+        "NNW",
+        "NW",
+        "S",
+        "SE",
+        "SSE",
+        "SSW",
+        "SW",
+        "W",
+        "WNW",
+        "WSW"
+      ]
+    },
+    {
+      "name": "WindGustSpeed",
+      "type": "number",
+      "nullable": true,
+      "train_min": 6.0,
+      "train_max": 135.0
+    },
+    {
+      "name": "WindDir9am",
+      "type": "string",
+      "nullable": true,
+      "categories": [
+        "E",
+        "ENE",
+        "ESE",
+        "N",
+        "NE",
+        "NNE",
+        "NNW",
+        "NW",
+        "S",
+        "SE",
+        "SSE",
+        "SSW",
+        "SW",
+        "W",
+        "WNW",
+        "WSW"
+      ]
+    },
+    {
+      "name": "WindDir3pm",
+      "type": "string",
+      "nullable": true,
+      "categories": [
+        "E",
+        "ENE",
+        "ESE",
+        "N",
+        "NE",
+        "NNE",
+        "NNW",
+        "NW",
+        "S",
+        "SE",
+        "SSE",
+        "SSW",
+        "SW",
+        "W",
+        "WNW",
+        "WSW"
+      ]
+    },
+    {
+      "name": "WindSpeed9am",
+      "type": "number",
+      "nullable": true,
+      "train_min": 0.0,
+      "train_max": 87.0
+    },
+    {
+      "name": "WindSpeed3pm",
+      "type": "number",
+      "nullable": true,
+      "train_min": 0.0,
+      "train_max": 87.0
+    },
+    {
+      "name": "Humidity9am",
+      "type": "number",
+      "nullable": true,
+      "train_min": 0.0,
+      "train_max": 100.0
+    },
+    {
+      "name": "Humidity3pm",
+      "type": "number",
+      "nullable": true,
+      "train_min": 0.0,
+      "train_max": 100.0
+    },
+    {
+      "name": "Pressure9am",
+      "type": "number",
+      "nullable": true,
+      "train_min": 980.5,
+      "train_max": 1041.0
+    },
+    {
+      "name": "Pressure3pm",
+      "type": "number",
+      "nullable": true,
+      "train_min": 979.0,
+      "train_max": 1039.6
+    },
+    {
+      "name": "Cloud9am",
+      "type": "number",
+      "nullable": true,
+      "train_min": 0.0,
+      "train_max": 9.0
+    },
+    {
+      "name": "Cloud3pm",
+      "type": "number",
+      "nullable": true,
+      "train_min": 0.0,
+      "train_max": 9.0
+    },
+    {
+      "name": "Temp9am",
+      "type": "number",
+      "nullable": true,
+      "train_min": -5.9,
+      "train_max": 40.2
+    },
+    {
+      "name": "Temp3pm",
+      "type": "number",
+      "nullable": true,
+      "train_min": -5.1,
+      "train_max": 46.1
+    },
+    {
+      "name": "RainToday",
+      "type": "string",
+      "nullable": true,
+      "categories": [
+        "No",
+        "Yes"
+      ]
+    }
+  ],
+  "output": {
+    "probability": "float 0-1",
+    "rain_tomorrow": "Yes si probability >= threshold"
+  }
+}
