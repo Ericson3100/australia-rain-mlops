@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# datos (se bajan de Kaggle)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# mlflow local (va como zip en Releases)
+mlflow.db
+mlartifacts/
+mlruns/
