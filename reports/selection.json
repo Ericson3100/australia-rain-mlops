@@ -1,0 +1,11 @@
+{
+  "run_id": "dc9888b178eb42528143ef216962f91e",
+  "run_name": "best-mlp",
+  "algorithm": "mlp",
+  "val_pr_auc": 0.7425,
+  "threshold": 0.2931118694796022,
+  "empatados": [
+    "best-mlp",
+    "best-hist_gb"
+  ]
+}

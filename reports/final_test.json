@@ -1,0 +1,21 @@
+{
+  "model_uri": "runs:/dc9888b178eb42528143ef216962f91e/model",
+  "final_test_run_id": "8cb5c2b4129e45978abab3cd688e4cca",
+  "threshold": 0.2931118694796022,
+  "test": {
+    "test_pr_auc": 0.7437,
+    "test_roc_auc": 0.8849,
+    "test_f1": 0.646,
+    "test_precision": 0.7299,
+    "test_recall": 0.5794,
+    "test_accuracy": 0.8546,
+    "test_brier": 0.1048,
+    "test_thr_pr_auc": 0.7437,
+    "test_thr_roc_auc": 0.8849,
+    "test_thr_f1": 0.6646,
+    "test_thr_precision": 0.6078,
+    "test_thr_recall": 0.7333,
+    "test_thr_accuracy": 0.8306,
+    "test_thr_brier": 0.1048
+  }
+}
