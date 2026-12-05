@@ -31,3 +31,18 @@ El detalle está en `01_datos.ipynb` y `reports/data_quality.json`.
 ## Métrica
 
 PR-AUC en validación. Con 22 % de positivos, decir siempre "no llueve" ya da 78 % de accuracy, así que accuracy no sirve. PR-AUC se fija en la clase que importa y no depende del umbral. El umbral para responder Sí/No se escoge al final en validación (el que maximiza F1).
+
+## Split y fuga
+
+| | Fechas | Filas | % Yes |
+|---|---|---|---|
+| Train | 2007-11-01 a 2014-12-30 | 98 940 | 22,5 |
+| Validación | 2015-01-01 a 2015-12-30 | 17 184 | 21,2 |
+| Test | 2016-01-01 a 2017-06-25 | 25 974 | 22,9 |
+
+- El split es por fecha porque el modelo va a predecir días futuros. Con un split aleatorio, días seguidos de la misma estación quedarían repartidos entre train y test.
+- `RainTomorrow` de un día es el `RainToday` del siguiente. Por eso se quita el último día de train y el de validación (95 filas).
+- Solo se usan datos del mismo día, sin lags.
+- Imputación, one-hot y escalamiento van dentro del Pipeline y se ajustan solo con train.
+- Test se usa una sola vez, con el modelo ya elegido.
+- Las versiones viejas del dataset traían `RISK_MM` (la lluvia de mañana en mm), que delataba el objetivo. Esta versión ya no la tiene.

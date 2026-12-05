@@ -1,0 +1,33 @@
+{
+  "raw_sha256": "573fd715cd69fcacc4df32024d823b450ae3edaae7e8ff2eeb623adbed424014",
+  "train_end": "2014-12-31",
+  "val_end": "2015-12-31",
+  "cleaning": {
+    "rows_raw": 145460,
+    "dropped_missing_target": 3267,
+    "dropped_embargo": 95
+  },
+  "splits": {
+    "train": {
+      "rows": 98940,
+      "date_min": "2007-11-01",
+      "date_max": "2014-12-30",
+      "positive_rate": 0.2252,
+      "content_hash": "32d78512af574daa"
+    },
+    "val": {
+      "rows": 17184,
+      "date_min": "2015-01-01",
+      "date_max": "2015-12-30",
+      "positive_rate": 0.2122,
+      "content_hash": "af0eb0a92d0eccdb"
+    },
+    "test": {
+      "rows": 25974,
+      "date_min": "2016-01-01",
+      "date_max": "2017-06-25",
+      "positive_rate": 0.2289,
+      "content_hash": "7d19815eed889889"
+    }
+  }
+}
