@@ -1,0 +1,10 @@
+{
+  "model_name": "rain-tomorrow",
+  "version": "1",
+  "run_id": "dc9888b178eb42528143ef216962f91e",
+  "model_id": "m-66748cc12b02415795853e6931154456",
+  "source": "models:/m-66748cc12b02415795853e6931154456",
+  "model_sha256": "15c6574c7e93268d6d196cc152fc609810e8ddceafac6a841eeecfe049736064",
+  "dataset_dvc_md5": "a65cf8b8719b1a65db4f361eeec18457",
+  "training_commit": "82cad8ccdddc9a2751ee8102dc5ae7d9b605101d"
+}

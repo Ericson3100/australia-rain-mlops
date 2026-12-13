@@ -2,10 +2,8 @@
 __pycache__/
 .ipynb_checkpoints/
 
-# datos (se bajan de Kaggle)
-data/raw/*
+# datos procesados (los genera el notebook 02); el CSV crudo lo ignora data/raw/.gitignore y lo versiona DVC
 data/processed/*
-!data/raw/.gitkeep
 !data/processed/.gitkeep
 
 # mlflow local (va como zip en Releases)
