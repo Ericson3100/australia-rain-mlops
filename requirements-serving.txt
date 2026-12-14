@@ -1,0 +1,9 @@
+# solo lo que necesita la API; las versiones del modelo son las mismas del entrenamiento
+scikit-learn==1.7.2
+numpy==2.4.6
+scipy==1.17.1
+pandas==2.3.3
+skops==0.16.0
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+pydantic>=2,<3

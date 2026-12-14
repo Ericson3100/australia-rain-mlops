@@ -1,0 +1,23 @@
+$ docker build -t rain-tomorrow-api:1 .
+#1 [internal] load build definition from Dockerfile
+#2 [internal] load metadata for docker.io/library/python:3.11.18-slim
+#2 DONE 1.4s
+#3 [internal] load .dockerignore
+#4 [1/7] FROM docker.io/library/python:3.11.18-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#5 [internal] load build context
+#4 [1/7] FROM docker.io/library/python:3.11.18-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#4 DONE 9.5s
+#6 [2/7] WORKDIR /srv
+#7 [3/7] COPY requirements-serving.lock .
+#8 [4/7] RUN pip install --no-cache-dir -r requirements-serving.lock && useradd --create-home appuser
+#8 DONE 2313.8s
+#9 [5/7] COPY src src
+#10 [6/7] COPY app app
+#11 [7/7] COPY release release
+#12 writing image sha256:fa63b1000b38c4875acf75472f810e0e8017a15d405809475508b3d2a9439167 done
+#12 naming to docker.io/library/rain-tomorrow-api:1 done
+#12 DONE 2.7s
+
+$ docker image ls rain-tomorrow-api
+REPOSITORY          TAG       IMAGE ID       CREATED          SIZE
+rain-tomorrow-api   1         fa63b1000b38   27 seconds ago   505MB

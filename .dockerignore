@@ -1,0 +1,7 @@
+# solo entran requirements-serving.lock, src/, app/ y release/
+*
+!requirements-serving.lock
+!src/
+!app/
+!release/
+**/__pycache__

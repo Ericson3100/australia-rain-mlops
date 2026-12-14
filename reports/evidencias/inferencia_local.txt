@@ -1,0 +1,11 @@
+$ uvicorn app.main:app --port 8000
+
+$ curl -s http://127.0.0.1:8000/health
+{"status":"ok","model_name":"rain-tomorrow","model_version":"1","run_id":"dc9888b178eb42528143ef216962f91e","model_sha256":"15c6574c7e93268d6d196cc152fc609810e8ddceafac6a841eeecfe049736064"}
+
+$ curl -s -X POST http://127.0.0.1:8000/predict -d @<Sydney 2026-06-10>
+{"rain_tomorrow":"Yes","probability":0.916,"threshold":0.2931118694796022,"model_name":"rain-tomorrow","model_version":"1"}
+
+$ curl -s -X POST http://127.0.0.1:8000/predict -d {Humidity3pm: 140, Location: Quito}
+{"detail":[{"type":"literal_error","loc":["body","Location"],"msg":"Input should be 'Adelaide', 'Albany', 'Albury', 'AliceSprings', 'BadgerysCreek', 'Ballarat', 'Bendigo', 'Brisbane', 'Cairns', 'Canberra', 'Cobar', 'CoffsHarbour', 'Dartmoor', 'Darwin', 'GoldCoast', 'Hobart', 'Katherine', 'Launceston', 'Melbourne', 'MelbourneAirport', 'Mildura', 'Moree', 'MountGambier', 'MountGinini', 'Newcastle', 'Nhil', 'NorahHead', 'NorfolkIsland', 'Nuriootpa', 'PearceRAAF', 'Penrith', 'Perth', 'PerthAirport', 'Portland', 'Richmond', 'Sale', 'SalmonGums', 'Sydney', 'SydneyAirport', 'Townsville', 'Tuggeranong', 'Uluru', 'WaggaWagga', 'Walpole', 'Watsonia', 'Williamtown', 'Witchcliffe', 'Wollongong' or 'Woomera'","input":"Quito","ctx":{"expected":"'Adelaide', 'Albany', 'Albury', 'AliceSprings', 'BadgerysCreek', 'Ballarat', 'Bendigo', 'Brisbane', 'Cairns', 'Canberra', 'Cobar', 'CoffsHarbour', 'Dartmoor', 'Darwin', 'GoldCoast', 'Hobart', 'Katherine', 'Launceston', 'Melbourne', 'MelbourneAirport', 'Mildura', 'Moree', 'MountGambier', 'MountGinini', 'Newcastle', 'Nhil', 'NorahHead', 'NorfolkIsland', 'Nuriootpa', 'PearceRAAF', 'Penrith', 'Perth', 'PerthAirport', 'Portland', 'Richmond', 'Sale', 'SalmonGums', 'Sydney', 'SydneyAirport', 'Townsville', 'Tuggeranong', 'Uluru', 'WaggaWagga', 'Walpole', 'Watsonia', 'Williamtown', 'Witchcliffe', 'Wollongong' or 'Woomera'"}},{"type":"less_than_equal","loc":["body","Humidity3pm"],"msg":"Input should be less than or equal to 100","input":140,"ctx":{"le":100.0}}]}
+HTTP 422

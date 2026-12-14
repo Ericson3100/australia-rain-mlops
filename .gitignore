@@ -6,6 +6,11 @@ __pycache__/
 data/processed/*
 !data/processed/.gitkeep
 
+# release de la API (se arma con scripts/prepare_release.py; solo se versiona el manifiesto)
+release/*
+!release/manifest.json
+.pytest_cache/
+
 # mlflow local (va como zip en Releases)
 mlflow.db
 mlartifacts/

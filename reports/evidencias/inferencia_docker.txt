@@ -1,0 +1,29 @@
+$ docker compose up -d
+
+$ docker compose ps
+NAME                  IMAGE                 STATUS                   PORTS
+rain-tomorrow-api-1   rain-tomorrow-api:1   Up 8 minutes (healthy)   127.0.0.1:8001->8000/tcp
+rain-tomorrow-web-1   rain-tomorrow-web:1   Up 3 minutes             127.0.0.1:3000->80/tcp
+
+$ curl -s http://127.0.0.1:8001/health
+{"status":"ok","model_name":"rain-tomorrow","model_version":"1","run_id":"dc9888b178eb42528143ef216962f91e","model_sha256":"15c6574c7e93268d6d196cc152fc609810e8ddceafac6a841eeecfe049736064"}
+
+$ curl -s -X POST http://127.0.0.1:8001/predict -d @<AliceSprings 2026-01-18>
+{"rain_tomorrow":"No","probability":0.002,"threshold":0.2931118694796022,"model_name":"rain-tomorrow","model_version":"1"}
+
+$ curl -s -X POST http://127.0.0.1:8001/predict -d {Date: 2026-07-01, Location: Perth, Rainfall: -1}
+{"detail":[{"type":"greater_than_equal","loc":["body","Rainfall"],"msg":"Input should be greater than or equal to 0","input":-1,"ctx":{"ge":0.0}}]}
+HTTP 422
+
+$ curl -s http://127.0.0.1:3000/api/health   (front nginx -> api)
+{"status":"ok","model_name":"rain-tomorrow","model_version":"1","run_id":"dc9888b178eb42528143ef216962f91e","model_sha256":"15c6574c7e93268d6d196cc152fc609810e8ddceafac6a841eeecfe049736064"}
+
+$ docker compose logs api --tail 8
+INFO:     172.18.0.1:56466 - "POST /predict HTTP/1.1" 200 OK
+INFO:     172.18.0.1:56470 - "POST /predict HTTP/1.1" 200 OK
+INFO:     172.18.0.1:56480 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48762 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.18.0.1:35110 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.18.0.1:35124 - "POST /predict HTTP/1.1" 200 OK
+INFO:     172.18.0.1:35126 - "POST /predict HTTP/1.1" 422 Unprocessable Entity
+INFO:     172.18.0.3:36002 - "GET /health HTTP/1.0" 200 OK

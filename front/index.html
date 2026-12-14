@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Llueve mañana? · weatherAUS</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%2374c0d8'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d1418;
+    --panel: #121c21;
+    --line: #26343b;
+    --text: #e8e2d6;
+    --muted: #8d9a9c;
+    --sand: #e0a458;
+    --rain: #74c0d8;
+    --bad: #e2725b;
+    --ok: #9cc79a;
+    --serif: "Fraunces", Georgia, serif;
+    --sans: "IBM Plex Sans", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  @property --p { syntax: "<number>"; inherits: false; initial-value: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--ink); color: var(--text); font-family: var(--sans); }
+  body { display: grid; grid-template-columns: minmax(360px, 430px) 1fr; overflow: hidden; }
+
+  /* ---------- panel de entrada ---------- */
+  aside { position: relative; z-index: 2; height: 100vh; overflow-y: auto; background: var(--panel);
+          border-right: 1px solid var(--line); padding: 28px 26px 40px; scrollbar-width: thin; }
+  .brand { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  h1 { font-family: var(--serif); font-weight: 600; font-size: 34px; line-height: 1.05; margin: 0;
+       letter-spacing: -0.01em; }
+  h1 em { color: var(--rain); font-style: italic; font-weight: 400; }
+  .status { font-family: var(--mono); font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .dot.on { background: var(--ok); box-shadow: 0 0 0 0 rgba(156,199,154,.6); animation: ping 2s infinite; }
+  .dot.off { background: var(--bad); }
+  @keyframes ping { 70% { box-shadow: 0 0 0 8px rgba(156,199,154,0); } 100% { box-shadow: 0 0 0 0 rgba(156,199,154,0); } }
+  .lede { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 12px 0 18px; }
+
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .chip { font: 500 12px var(--sans); color: var(--text); background: transparent; border: 1px solid var(--line);
+          border-radius: 999px; padding: 8px 12px; cursor: pointer; transition: border-color .2s, transform .2s, background .2s; min-height: 34px; }
+  .chip:hover { border-color: var(--sand); transform: translateY(-1px); }
+  .chip:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--sand); outline-offset: 2px; }
+
+  fieldset { border: 0; border-top: 1px solid var(--line); margin: 0; padding: 14px 0 6px;
+             opacity: 0; transform: translateY(14px); animation: rise .6s cubic-bezier(.2,.7,.2,1) forwards; }
+  fieldset:nth-of-type(2) { animation-delay: .06s } fieldset:nth-of-type(3) { animation-delay: .12s }
+  fieldset:nth-of-type(4) { animation-delay: .18s } fieldset:nth-of-type(5) { animation-delay: .24s }
+  fieldset:nth-of-type(6) { animation-delay: .30s }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  legend { font: 500 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--sand); padding: 0 0 10px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+  .grid.three { grid-template-columns: 1fr 1fr 1fr; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); position: relative; }
+  label .unit { font-family: var(--mono); font-size: 10px; opacity: .7; }
+  input, select { width: 100%; font: 500 14px var(--mono); color: var(--text); background: #0f171b; border: 1px solid var(--line);
+                  border-radius: 6px; padding: 9px 10px; min-height: 40px; transition: border-color .2s, background .2s; }
+  input::placeholder { color: #4d5b5f; }
+  input:hover, select:hover { border-color: #3a4c54; }
+  .invalid input, .invalid select { border-color: var(--bad); background: #1d1512; animation: shake .35s; }
+  .err { font-size: 11px; color: var(--bad); min-height: 0; }
+  @keyframes shake { 25% { transform: translateX(-3px) } 75% { transform: translateX(3px) } }
+  .toggle { display: flex; gap: 6px; }
+  .toggle button { flex: 1; font: 500 13px var(--sans); color: var(--muted); background: #0f171b; border: 1px solid var(--line);
+                   border-radius: 6px; min-height: 40px; cursor: pointer; transition: all .2s; }
+  .toggle button[aria-pressed="true"] { color: var(--ink); background: var(--rain); border-color: var(--rain); }
+
+  .actions { position: sticky; bottom: -40px; padding: 16px 0 0; background: linear-gradient(transparent, var(--panel) 30%); display: flex; gap: 10px; }
+  .go { flex: 1; font: 600 15px var(--sans); color: var(--ink); background: var(--sand); border: 0; border-radius: 8px;
+        min-height: 50px; cursor: pointer; position: relative; overflow: hidden; transition: transform .15s, filter .2s; }
+  .go:hover { filter: brightness(1.08); } .go:active { transform: scale(.98); }
+  .go.loading::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent);
+                       animation: sweep .9s infinite; }
+  @keyframes sweep { from { transform: translateX(-100%) } to { transform: translateX(100%) } }
+  .ghost { font: 500 13px var(--sans); color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 0 14px; cursor: pointer; }
+
+  /* ---------- escena ---------- */
+  main { position: relative; height: 100vh; overflow: hidden; }
+  canvas#sky { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .flash { position: absolute; inset: 0; background: #dfe9ff; opacity: 0; pointer-events: none; mix-blend-mode: screen; }
+
+  .readout { position: absolute; left: 6%; bottom: 9%; display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center;
+             max-width: 720px; pointer-events: none; }
+  .ring { --p: 0; width: 190px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; position: relative;
+          background: conic-gradient(var(--rain) calc(var(--p) * 1%), rgba(255,255,255,.08) 0);
+          transition: --p 1.4s cubic-bezier(.2,.8,.2,1); filter: drop-shadow(0 18px 40px rgba(0,0,0,.45)); }
+  .ring::before { content: ""; position: absolute; inset: 12px; border-radius: 50%; background: rgba(13,20,24,.82); backdrop-filter: blur(6px); }
+  .ring .tick { position: absolute; inset: 0; transform: rotate(calc(var(--t) * 3.6deg)); }
+  .ring .tick::after { content: ""; position: absolute; left: 50%; top: -6px; width: 2px; height: 24px; background: var(--sand); transform: translateX(-50%); }
+  .ring .val { position: relative; text-align: center; }
+  .ring .val b { display: block; font: 600 52px var(--serif); line-height: 1; letter-spacing: -.02em; }
+  .ring .val span { font: 11px var(--mono); color: var(--muted); }
+  .verdict { font-family: var(--serif); font-size: clamp(40px, 5.4vw, 76px); line-height: .98; letter-spacing: -.02em; margin: 0; }
+  .verdict small { display: block; font: 500 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--sand); margin-bottom: 10px; }
+  .verdict .word { display: inline-block; opacity: 0; transform: translateY(30px) rotateX(70deg); transform-origin: bottom;
+                   animation: flip .9s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes flip { to { opacity: 1; transform: none; } }
+  .meta { margin-top: 14px; font: 12px var(--mono); color: var(--muted); line-height: 1.7; }
+  .meta b { color: var(--text); font-weight: 500; }
+
+  .history { position: absolute; right: 4%; top: 6%; width: 260px; display: flex; flex-direction: column; gap: 8px; }
+  .history h2 { font: 500 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+  .h-item { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px 12px; border-radius: 8px; background: rgba(13,20,24,.72);
+            border: 1px solid rgba(255,255,255,.06); backdrop-filter: blur(4px); font-size: 12px; animation: slidein .5s cubic-bezier(.2,.8,.2,1); }
+  .h-item b { font: 500 13px var(--sans); } .h-item .p { font: 600 15px var(--mono); text-align: right; }
+  .h-item .sub { grid-column: 1 / -1; color: var(--muted); font: 10px var(--mono); }
+  .h-item .bar { grid-column: 1 / -1; height: 3px; background: rgba(255,255,255,.08); border-radius: 2px; overflow: hidden; }
+  .h-item .bar i { display: block; height: 100%; background: var(--rain); transform-origin: left; animation: grow .9s ease forwards; }
+  @keyframes grow { from { transform: scaleX(0); } }
+  @keyframes slidein { from { opacity: 0; transform: translateX(30px); } }
+  .toast { position: absolute; left: 50%; top: 24px; transform: translate(-50%, -80px); background: #2a1712; color: #ffd8cc; border: 1px solid var(--bad);
+           border-radius: 8px; padding: 10px 16px; font-size: 13px; transition: transform .4s cubic-bezier(.2,.8,.2,1); max-width: 70%; }
+  .toast.show { transform: translate(-50%, 0); }
+  .empty .verdict, .empty .meta { opacity: .55; }
+
+  @media (max-width: 900px) {
+    body { grid-template-columns: 1fr; overflow: auto; }
+    aside { height: auto; } main { height: 80vh; }
+    .history { display: none; } .readout { grid-template-columns: 1fr; gap: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand">
+    <h1>¿Llueve <em>mañana</em>?</h1>
+    <div class="status"><span class="dot" id="dot"></span><span id="model">conectando…</span></div>
+  </div>
+  <p class="lede">Mediciones de hoy en una estación australiana. Lo que dejes vacío lo imputa el modelo, como en las estaciones sin sensor.</p>
+
+  <div class="presets" id="presets"></div>
+
+  <form id="form" novalidate>
+    <fieldset>
+      <legend>Estación y fecha</legend>
+      <div class="grid">
+        <label>Estación<select name="Location" required></select><span class="err"></span></label>
+        <label>Fecha<input name="Date" type="date" required><span class="err"></span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Temperatura <span class="unit">°C</span></legend>
+      <div class="grid">
+        <label>Mínima<input name="MinTemp" type="number" step="0.1" placeholder="—"><span class="err"></span></label>
+        <label>Máxima<input name="MaxTemp" type="number" step="0.1" placeholder="—"><span class="err"></span></label>
+        <label>9 am<input name="Temp9am" type="number" step="0.1" placeholder="—"><span class="err"></span></label>
+        <label>3 pm<input name="Temp3pm" type="number" step="0.1" placeholder="—"><span class="err"></span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Lluvia y sol</legend>
+      <div class="grid three">
+        <label>Lluvia <span class="unit">mm</span><input name="Rainfall" type="number" step="0.1" min="0" placeholder="—"><span class="err"></span></label>
+        <label>Evaporación <span class="unit">mm</span><input name="Evaporation" type="number" step="0.1" placeholder="—"><span class="err"></span></label>
+        <label>Sol <span class="unit">h</span><input name="Sunshine" type="number" step="0.1" placeholder="—"><span class="err"></span></label>
+      </div>
+      <label style="margin-top:10px">¿Llovió hoy?
+        <div class="toggle" id="rainToday">
+          <button type="button" data-v="Yes" aria-pressed="false">Sí</button>
+          <button type="button" data-v="No" aria-pressed="false">No</button>
+          <button type="button" data-v="" aria-pressed="true">Sin dato</button>
+        </div><span class="err" data-for="RainToday"></span>
+      </label>
+    </fieldset>
+    <fieldset>
+      <legend>Viento <span class="unit">km/h</span></legend>
+      <div class="grid three">
+        <label>Ráfaga<select name="WindGustDir"></select><span class="err"></span></label>
+        <label>Dir. 9 am<select name="WindDir9am"></select><span class="err"></span></label>
+        <label>Dir. 3 pm<select name="WindDir3pm"></select><span class="err"></span></label>
+        <label>Vel. ráfaga<input name="WindGustSpeed" type="number" step="1" placeholder="—"><span class="err"></span></label>
+        <label>Vel. 9 am<input name="WindSpeed9am" type="number" step="1" placeholder="—"><span class="err"></span></label>
+        <label>Vel. 3 pm<input name="WindSpeed3pm" type="number" step="1" placeholder="—"><span class="err"></span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Humedad y presión</legend>
+      <div class="grid">
+        <label>Humedad 9 am <span class="unit">%</span><input name="Humidity9am" type="number" step="1" placeholder="—"><span class="err"></span></label>
+        <label>Humedad 3 pm <span class="unit">%</span><input name="Humidity3pm" type="number" step="1" placeholder="—"><span class="err"></span></label>
+        <label>Presión 9 am <span class="unit">hPa</span><input name="Pressure9am" type="number" step="0.1" placeholder="—"><span class="err"></span></label>
+        <label>Presión 3 pm <span class="unit">hPa</span><input name="Pressure3pm" type="number" step="0.1" placeholder="—"><span class="err"></span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Nubes <span class="unit">octas</span></legend>
+      <div class="grid">
+        <label>9 am<input name="Cloud9am" type="number" step="1" placeholder="—"><span class="err"></span></label>
+        <label>3 pm<input name="Cloud3pm" type="number" step="1" placeholder="—"><span class="err"></span></label>
+      </div>
+    </fieldset>
+    <div class="actions">
+      <button class="go" id="go" type="submit">Predecir</button>
+      <button class="ghost" type="button" id="clear">Limpiar</button>
+    </div>
+  </form>
+</aside>
+
+<main id="stage" class="empty">
+  <canvas id="sky"></canvas>
+  <div class="flash" id="flash"></div>
+  <div class="toast" id="toast"></div>
+  <section class="history" aria-live="polite"><h2>Consultas</h2><div id="hist"></div></section>
+  <div class="readout">
+    <div class="ring" id="ring"><div class="tick" id="tick"></div><div class="val"><b id="pct">—</b><span>probabilidad</span></div></div>
+    <div>
+      <p class="verdict" id="verdict"><small>Pronóstico para mañana</small>Elige un día</p>
+      <div class="meta" id="meta">El modelo responde desde la API FastAPI del contenedor.</div>
+    </div>
+  </div>
+</main>
+
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+
+const API = '/api';
+const STATIONS = ["Adelaide","Albany","Albury","AliceSprings","BadgerysCreek","Ballarat","Bendigo","Brisbane","Cairns","Canberra","Cobar","CoffsHarbour","Dartmoor","Darwin","GoldCoast","Hobart","Katherine","Launceston","Melbourne","MelbourneAirport","Mildura","Moree","MountGambier","MountGinini","Newcastle","Nhil","NorahHead","NorfolkIsland","Nuriootpa","PearceRAAF","Penrith","Perth","PerthAirport","Portland","Richmond","Sale","SalmonGums","Sydney","SydneyAirport","Townsville","Tuggeranong","Uluru","WaggaWagga","Walpole","Watsonia","Williamtown","Witchcliffe","Wollongong","Woomera"];
+const DIRS = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
+const PRESETS = {
+  "Sídney, invierno húmedo": {Date:"2026-06-10",Location:"Sydney",MinTemp:11.2,MaxTemp:16.8,Rainfall:12.4,Evaporation:1.8,Sunshine:0.6,WindGustDir:"S",WindGustSpeed:54,WindDir9am:"SSW",WindDir3pm:"S",WindSpeed9am:20,WindSpeed3pm:30,Humidity9am:93,Humidity3pm:88,Pressure9am:1008.1,Pressure3pm:1006.9,Cloud9am:8,Cloud3pm:8,Temp9am:12.5,Temp3pm:15.1,RainToday:"Yes"},
+  "Alice Springs, verano": {Date:"2026-01-18",Location:"AliceSprings",MinTemp:22.4,MaxTemp:38.9,Rainfall:0,Evaporation:13.2,Sunshine:12.1,WindGustDir:"ESE",WindGustSpeed:41,WindDir9am:"E",WindDir3pm:"ESE",WindSpeed9am:17,WindSpeed3pm:15,Humidity9am:21,Humidity3pm:10,Pressure9am:1012.4,Pressure3pm:1009,Cloud9am:1,Cloud3pm:2,Temp9am:28.6,Temp3pm:37.8,RainToday:"No"},
+  "Ballarat, sin sensores": {Date:"2026-08-03",Location:"Ballarat",MinTemp:4.1,MaxTemp:10.3,Rainfall:3.2,WindGustDir:"WNW",WindGustSpeed:61,WindDir9am:"NW",WindDir3pm:"W",WindSpeed9am:24,WindSpeed3pm:31,Humidity9am:89,Humidity3pm:76,Pressure9am:1003.5,Pressure3pm:1001.2,Temp9am:6,Temp3pm:9.1,RainToday:"Yes"},
+  "Perth, solo lo mínimo": {Date:"2026-07-01",Location:"Perth"},
+};
+const NAMES = {Location:'Estación',Date:'Fecha',MinTemp:'Mínima',MaxTemp:'Máxima',Rainfall:'Lluvia',Humidity3pm:'Humedad 3 pm'};
+
+/* ---------- formulario ---------- */
+const form = document.getElementById('form');
+const opt = (v, t) => `<option value="${v}">${t ?? v}</option>`;
+form.Location.innerHTML = STATIONS.map(s => opt(s, s.replace(/([a-z])([A-Z])/g, '$1 $2'))).join('');
+for (const n of ['WindGustDir','WindDir9am','WindDir3pm']) form[n].innerHTML = opt('', '—') + DIRS.map(d => opt(d)).join('');
+form.Date.value = new Date().toISOString().slice(0, 10);
+let rainToday = '';
+const toggles = [...document.querySelectorAll('#rainToday button')];
+const setRainToday = v => { rainToday = v || ''; toggles.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === rainToday))); };
+toggles.forEach(b => b.onclick = () => setRainToday(b.dataset.v));
+
+const presets = document.getElementById('presets');
+Object.entries(PRESETS).forEach(([name, rec]) => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = name;
+  b.onclick = () => { fill(rec); predict(); };
+  presets.appendChild(b);
+});
+function fill(rec) {
+  form.reset(); clearErrors();
+  for (const el of form.elements) if (el.name && el.name in rec) el.value = rec[el.name] ?? '';
+  setRainToday(rec.RainToday);
+}
+document.getElementById('clear').onclick = () => { form.reset(); setRainToday(''); clearErrors(); form.Date.value = new Date().toISOString().slice(0, 10); };
+
+function payload() {
+  const body = {};
+  for (const el of form.elements) {
+    if (!el.name || el.value === '') continue;
+    body[el.name] = el.type === 'number' ? Number(el.value) : el.value;
+  }
+  if (rainToday) body.RainToday = rainToday;
+  return body;
+}
+function spanish(d) {
+  const c = d.ctx || {};
+  switch (d.type) {
+    case 'less_than_equal': return `Debe ser ≤ ${c.le}`;
+    case 'greater_than_equal': return `Debe ser ≥ ${c.ge}`;
+    case 'literal_error': return 'Valor fuera de las opciones permitidas';
+    case 'missing': return 'Campo obligatorio';
+    case 'float_parsing': return 'Debe ser un número';
+    case 'date_from_datetime_parsing': case 'date_parsing': return 'Fecha inválida (AAAA-MM-DD)';
+    case 'extra_forbidden': return 'Campo no permitido';
+    default: return d.msg.replace('Value error, ', '');
+  }
+}
+function clearErrors() {
+  document.querySelectorAll('.invalid').forEach(l => l.classList.remove('invalid'));
+  document.querySelectorAll('.err').forEach(e => e.textContent = '');
+}
+function showErrors(detail) {
+  clearErrors();
+  const general = [];
+  for (const d of detail) {
+    const field = d.loc[d.loc.length - 1];
+    const el = form.elements[field];
+    const label = el ? el.closest('label') : document.querySelector(`[data-for="${field}"]`)?.closest('label');
+    const msg = spanish(d);
+    if (label) { label.classList.add('invalid'); label.querySelector('.err').textContent = msg; if (!general.focused && el) { el.focus(); general.focused = true; } }
+    else general.push(msg);
+  }
+  toast(general.length ? general.join(' · ') : 'Revisa los campos marcados: la API rechazó la entrada (422).');
+}
+const toastEl = document.getElementById('toast');
+let toastTimer;
+function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 4200); }
+
+/* ---------- API ---------- */
+let threshold = 0.5;
+async function health() {
+  const dot = document.getElementById('dot'), model = document.getElementById('model');
+  try {
+    const h = await (await fetch(`${API}/health`)).json();
+    dot.className = 'dot on'; model.textContent = `${h.model_name} v${h.model_version}`;
+    model.title = `run ${h.run_id}\nsha256 ${h.model_sha256}`;
+  } catch { dot.className = 'dot off'; model.textContent = 'API sin conexión'; setTimeout(health, 3000); }
+}
+health();
+
+const go = document.getElementById('go');
+form.onsubmit = e => { e.preventDefault(); predict(); };
+async function predict() {
+  const body = payload();
+  go.classList.add('loading'); go.disabled = true;
+  const t0 = performance.now();
+  try {
+    const r = await fetch(`${API}/predict`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
+    const ms = performance.now() - t0;
+    const data = await r.json();
+    if (r.status === 422) { showErrors(data.detail); return; }
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    clearErrors(); render(data, body, ms);
+  } catch (err) { toast(`No se pudo consultar la API (${err.message}).`); }
+  finally { go.classList.remove('loading'); go.disabled = false; }
+}
+
+function render(d, body, ms) {
+  threshold = d.threshold;
+  document.getElementById('stage').classList.remove('empty');
+  const pct = Math.round(d.probability * 100);
+  document.getElementById('ring').style.setProperty('--p', d.probability * 100);
+  document.getElementById('tick').style.setProperty('--t', d.threshold * 100);
+  countTo(document.getElementById('pct'), pct);
+  const yes = d.rain_tomorrow === 'Yes';
+  const words = (yes ? 'Mañana llueve' : 'Mañana no llueve').split(' ');
+  document.getElementById('verdict').innerHTML = `<small>${body.Location.replace(/([a-z])([A-Z])/g, '$1 $2')} · ${body.Date}</small>` +
+    words.map((w, i) => `<span class="word" style="animation-delay:${i * 90}ms">${w}</span>`).join(' ');
+  const missing = 22 - Object.keys(body).length;
+  document.getElementById('meta').innerHTML =
+    `Umbral <b>${d.threshold.toFixed(3)}</b> (máximo F1 en validación) · ${yes ? 'supera' : 'no llega a'} el umbral<br>` +
+    `<b>${d.model_name} v${d.model_version}</b> · ${ms.toFixed(0)} ms · ${missing ? `${missing} campos imputados` : 'sin campos vacíos'}`;
+  addHistory(d, body);
+  weather.target = d.probability;
+}
+function countTo(el, to) {
+  const from = parseInt(el.textContent) || 0, t0 = performance.now(), dur = 1200;
+  const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = Math.round(from + (to - from) * e) + '%'; if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function addHistory(d, body) {
+  const hist = document.getElementById('hist');
+  const item = document.createElement('div'); item.className = 'h-item';
+  item.innerHTML = `<b>${body.Location.replace(/([a-z])([A-Z])/g, '$1 $2')}</b><span class="p">${(d.probability * 100).toFixed(0)}%</span>
+    <span class="sub">${body.Date} · ${d.rain_tomorrow === 'Yes' ? 'lluvia' : 'seco'}</span><span class="bar"><i style="width:${d.probability * 100}%"></i></span>`;
+  hist.prepend(item);
+  while (hist.children.length > 5) hist.lastChild.remove();
+}
+
+/* ---------- escena 3D ---------- */
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = document.getElementById('sky');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 300);
+camera.position.set(0, 7, 26);
+
+const clearSky = new THREE.Color('#2a4152'), stormSky = new THREE.Color('#10171c');
+const clearFog = new THREE.Color('#c98c55'), stormFog = new THREE.Color('#1b252b');
+const fairCloud = new THREE.Color('#f4efe6'), stormCloud = new THREE.Color('#4b5c69');
+const dryGround = new THREE.Color('#8a5a34'), wetGround = new THREE.Color('#3a3936');
+const warmLight = new THREE.Color('#ffe2b8'), coolLight = new THREE.Color('#aebfcc'), warmGround = new THREE.Color('#2a1d14');
+scene.background = clearSky.clone();
+scene.fog = new THREE.Fog(clearFog.clone(), 30, 120);
+
+const hemi = new THREE.HemisphereLight('#ffe2b8', '#2a1d14', 1.1); scene.add(hemi);
+const sunLight = new THREE.DirectionalLight('#ffd29a', 2.2); sunLight.position.set(-20, 30, -10); scene.add(sunLight);
+
+// terreno: dunas de baja poligonización
+const groundGeo = new THREE.PlaneGeometry(220, 220, 110, 110);
+groundGeo.rotateX(-Math.PI / 2);
+const gp = groundGeo.attributes.position;
+for (let i = 0; i < gp.count; i++) {
+  const x = gp.getX(i), z = gp.getZ(i);
+  const h = Math.sin(x * 0.08) * 2.2 + Math.cos(z * 0.06 + x * 0.03) * 2.6 + Math.sin(x * 0.21 + z * 0.17) * 0.8;
+  gp.setY(i, h - 2 + Math.max(0, -z - 20) * 0.12);
+}
+groundGeo.computeVertexNormals();
+const groundMat = new THREE.MeshStandardMaterial({ color: '#8a5a34', flatShading: true, roughness: 0.95 });
+const ground = new THREE.Mesh(groundGeo, groundMat);
+scene.add(ground);
+
+// sol
+const sun = new THREE.Mesh(new THREE.SphereGeometry(4, 32, 32), new THREE.MeshBasicMaterial({ color: '#ffcf7a', fog: false }));
+sun.position.set(-26, 16, -70); scene.add(sun);
+const glowCanvas = document.createElement('canvas'); glowCanvas.width = glowCanvas.height = 128;
+const gctx = glowCanvas.getContext('2d'), grad = gctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+grad.addColorStop(0, 'rgba(255,200,120,0.9)'); grad.addColorStop(0.35, 'rgba(255,170,90,0.35)'); grad.addColorStop(1, 'rgba(255,150,80,0)');
+gctx.fillStyle = grad; gctx.fillRect(0, 0, 128, 128);
+const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(glowCanvas), transparent: true, opacity: 0.25, fog: false, blending: THREE.AdditiveBlending, depthWrite: false }));
+halo.scale.set(26, 26, 1); halo.position.copy(sun.position); scene.add(halo);
+
+// nubes: grupos de icosaedros
+const cloudMat = new THREE.MeshStandardMaterial({ color: '#e9e4dc', flatShading: true, roughness: 1, transparent: true, opacity: 0.0 });
+const clouds = [];
+for (let c = 0; c < 16; c++) {
+  const g = new THREE.Group();
+  const n = 5 + Math.floor(Math.random() * 5);
+  for (let k = 0; k < n; k++) {
+    const r = 1.6 + Math.random() * 2.2;
+    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), cloudMat);
+    m.position.set((k - n / 2) * 1.9 + Math.random(), Math.random() * 1.4, Math.random() * 2.5);
+    g.add(m);
+  }
+  g.position.set(-70 + Math.random() * 140, 14 + Math.random() * 7, -62 + Math.random() * 45);
+  g.userData.speed = 0.6 + Math.random() * 0.9;
+  g.userData.baseY = g.position.y;
+  scene.add(g); clouds.push(g);
+}
+
+// lluvia: segmentos que caen
+const DROPS = 6000;
+const rainPos = new Float32Array(DROPS * 6);
+const rainSpeed = new Float32Array(DROPS);
+for (let i = 0; i < DROPS; i++) resetDrop(i, true);
+function resetDrop(i, anyY) {
+  const x = -60 + Math.random() * 120, z = -50 + Math.random() * 70, y = anyY ? Math.random() * 30 : 24 + Math.random() * 6;
+  rainPos.set([x, y, z, x + 0.12, y - 0.9, z], i * 6);
+  rainSpeed[i] = 0.5 + Math.random() * 0.4;
+}
+const rainGeo = new THREE.BufferGeometry();
+rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+const rain = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: '#9fd6ea', transparent: true, opacity: 0.55 }));
+scene.add(rain);
+
+// rayo
+const boltMat = new THREE.LineBasicMaterial({ color: '#f3f6ff', transparent: true, opacity: 0 });
+const bolt = new THREE.Line(new THREE.BufferGeometry(), boltMat); scene.add(bolt);
+function strike() {
+  const pts = []; let x = -30 + Math.random() * 60, y = 18, z = -40 + Math.random() * 20;
+  while (y > -1) { pts.push(new THREE.Vector3(x, y, z)); x += (Math.random() - 0.5) * 3; y -= 1 + Math.random() * 2; }
+  bolt.geometry.setFromPoints(pts); boltMat.opacity = 1;
+  const f = document.getElementById('flash'); f.style.transition = 'none'; f.style.opacity = 0.35;
+  requestAnimationFrame(() => { f.style.transition = 'opacity .5s'; f.style.opacity = 0; });
+}
+
+const weather = { value: 0.12, target: 0.12 };
+const mouse = { x: 0, y: 0 };
+addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth - 0.5; mouse.y = e.clientY / innerHeight - 0.5; });
+
+function resize() {
+  const r = canvas.getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false);
+  camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+const clock = new THREE.Clock();
+let nextStrike = 0;
+function tick() {
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  weather.value += (weather.target - weather.value) * (reduce ? 1 : dt * 1.6);
+  const w = weather.value;
+
+  scene.background.copy(clearSky).lerp(stormSky, w);
+  scene.fog.color.copy(clearFog).lerp(stormFog, w);
+  scene.fog.near = 30 - w * 10; scene.fog.far = 120 - w * 35;
+  hemi.groundColor.copy(warmGround).lerp(stormCloud, w);
+  groundMat.color.copy(dryGround).lerp(wetGround, w);
+  groundMat.roughness = 0.95 - w * 0.5;
+  sunLight.intensity = 2.2 * (1 - w) + 0.15; hemi.intensity = 1.1 - w * 0.6;
+  sun.material.opacity = 1; sun.visible = w < 0.85; halo.material.opacity = 0.9 * (1 - w);
+  cloudMat.opacity = Math.min(0.96, Math.max(0, (w - 0.08) * 1.4));
+  cloudMat.color.copy(fairCloud).lerp(stormCloud, w);
+  cloudMat.emissive.copy(stormCloud).multiplyScalar(0.25 * w);
+  hemi.color.copy(warmLight).lerp(coolLight, w);
+
+  for (const c of clouds) {
+    c.position.x += c.userData.speed * dt * (1 + w * 2.5) * (reduce ? 0 : 1);
+    if (c.position.x > 80) c.position.x = -80;
+    c.position.y = c.userData.baseY - w * 1.5 + Math.sin(t * 0.4 + c.userData.speed * 9) * 0.3;
+  }
+
+  const active = Math.floor(DROPS * Math.max(0, (w - 0.15) / 0.85));
+  rainGeo.setDrawRange(0, active * 2);
+  if (active && !reduce) {
+    for (let i = 0; i < active; i++) {
+      const o = i * 6, v = rainSpeed[i] * (40 + w * 30) * dt;
+      rainPos[o + 1] -= v; rainPos[o + 4] -= v; rainPos[o] += v * 0.12; rainPos[o + 3] += v * 0.12;
+      if (rainPos[o + 4] < -2) resetDrop(i, false);
+    }
+    rainGeo.attributes.position.needsUpdate = true;
+  }
+
+  if (w > 0.78 && t > nextStrike && !reduce) { strike(); nextStrike = t + 2.5 + Math.random() * 4; }
+  boltMat.opacity *= 0.86;
+
+  const orbit = reduce ? 0 : t * 0.04;
+  camera.position.x = Math.sin(orbit) * 4 + mouse.x * 6;
+  camera.position.y = 7 - mouse.y * 3;
+  camera.lookAt(0, 4, -20);
+  renderer.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+tick();
+</script>
+</body>
+</html>
