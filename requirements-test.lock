@@ -1,0 +1,8 @@
+# dependencias de prueba fijadas (se instalan junto a requirements-serving.lock en CI)
+pytest==9.2.0
+iniconfig==2.3.1
+pluggy==1.7.0
+pygments==2.21.0
+httpx==0.29.0
+httpcore==1.0.9
+certifi==2026.11.20

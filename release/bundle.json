@@ -1,0 +1,13 @@
+{
+  "bundle_sha256": "cd8fc8e1a60bae9586fa8ce23805bdf24b85b49df0f15de84bd762d6adf4694e",
+  "object": "releases/cd8fc8e1a60bae9586fa8ce23805bdf24b85b49df0f15de84bd762d6adf4694e.zip",
+  "model_name": "rain-tomorrow",
+  "model_version": "1",
+  "run_id": "dc9888b178eb42528143ef216962f91e",
+  "files": {
+    "model.skops": "15c6574c7e93268d6d196cc152fc609810e8ddceafac6a841eeecfe049736064",
+    "manifest.json": "424e24b700493d79d2769aac39f008e663137316283e32bd061bfde0c3213a55",
+    "input_example.json": "764f86090c1cec9fa4b10c0f6f3078a94901205016192a6e1edd04f72203dbae",
+    "requirements-serving.lock": "d24003670122bcb0f7d1c0b04d8a6f1418153523e51d74a06df63c8eaf6423ad"
+  }
+}

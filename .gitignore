@@ -9,6 +9,8 @@ data/processed/*
 # release de la API (se arma con scripts/prepare_release.py; solo se versiona el manifiesto)
 release/*
 !release/manifest.json
+!release/bundle.json
+dist/
 .pytest_cache/
 
 # mlflow local (va como zip en Releases)
