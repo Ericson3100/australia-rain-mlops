@@ -1,0 +1,3 @@
+workers,solicitudes,errores,tasa_error,req_s,lat_media_ms,lat_p50_ms,lat_p95_ms,lat_max_ms
+1,12,0,0.0,7.26,137.71,133.89,161.55,161.55
+4,12,0,0.0,22.59,165.5,153.92,256.01,256.01

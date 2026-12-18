@@ -1,0 +1,17 @@
+Permisos de rain-deployer, probados con impersonación temporal antes del primer CD (2026-12-17)
+
+[OK] lee el bundle del bucket privado
+[OK] NO puede escribir en el bucket
+[OK] publica la imagen en Artifact Registry
+[OK] despliega en Cloud Run con la cuenta de ejecución rain-runtime
+[OK] obtiene un token de identidad para el servicio (paso del smoke test)
+[OK] smoke test con ese token: 403 sin credenciales, health, versión, predicción válida e inválida
+[OK] NO puede cambiar quién accede al servicio
+
+Roles de rain-deployer:
+  bucket <proyecto>-release: roles/storage.objectViewer
+  repositorio mlops:         roles/artifactregistry.writer
+  cuenta rain-runtime:       roles/iam.serviceAccountUser
+  proyecto:                  roles/run.developer, roles/run.invoker
+  sobre sí misma:            roles/iam.serviceAccountOpenIdTokenCreator
+  identidad federada:        roles/iam.workloadIdentityUser solo para workflows de este repo en refs/heads/main

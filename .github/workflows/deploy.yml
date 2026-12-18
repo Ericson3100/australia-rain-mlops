@@ -1,0 +1,129 @@
+name: CD - release aprobado
+
+# Se lanza a mano desde main y corre en el entorno production. Restaura el bundle privado y lo verifica,
+# prueba, construye y publica la imagen, despliega en Cloud Run por digest y verifica el servicio privado.
+# No hay rollback automático: si el smoke test falla, el workflow queda en rojo y el tráfico se devuelve a
+# la revisión anterior con el comando del README.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: production
+    env:
+      PROJECT: ${{ vars.GCP_PROJECT }}
+      REGION: ${{ vars.GCP_REGION }}
+      RUNTIME_SA: ${{ vars.RUNTIME_SA }}
+      DEPLOY_SA: ${{ vars.DEPLOY_SA }}
+      SERVICE: rain-tomorrow-api
+      IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT }}/mlops/rain-tomorrow-api:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-serving.lock -r requirements-test.lock
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.DEPLOY_SA }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Restaurar y verificar el bundle
+        run: |
+          mkdir -p dist reports/cd
+          gcloud storage cp "gs://${{ vars.RELEASE_BUCKET }}/releases/${{ vars.BUNDLE_SHA256 }}.zip" dist/release-bundle.zip
+          echo "${{ vars.BUNDLE_SHA256 }}  dist/release-bundle.zip" | sha256sum -c -
+          python scripts/restore.py dist/release-bundle.zip | tee reports/cd/release.json
+
+      - name: Ejecutar pruebas
+        run: python -m pytest -v --junitxml=reports/cd/pruebas.xml
+
+      - name: Construir y publicar la imagen
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker build --platform linux/amd64 -t "$IMAGE" .
+          docker push "$IMAGE"
+
+          DIGEST=$(docker inspect \
+            --format='{{index .RepoDigests 0}}' "$IMAGE")
+
+          echo "DIGEST=$DIGEST" >> "$GITHUB_ENV"
+
+      - name: Desplegar en Cloud Run
+        run: |
+          # se guarda la revisión que servía antes, para el rollback manual
+          PREV=$(gcloud run services describe "$SERVICE" --project="$PROJECT" --region="$REGION" \
+            --format='value(status.traffic[0].revisionName)' 2>/dev/null || true)
+          echo "PREV=$PREV" >> "$GITHUB_ENV"
+
+          gcloud run deploy "$SERVICE" \
+            --image="$DIGEST" \
+            --project="$PROJECT" \
+            --region="$REGION" \
+            --service-account="$RUNTIME_SA" \
+            --port=8000 \
+            --memory=1Gi \
+            --min-instances=0 \
+            --max-instances=3 \
+            --concurrency=8 \
+            --no-allow-unauthenticated \
+            --quiet
+
+          REV=$(gcloud run services describe "$SERVICE" --project="$PROJECT" --region="$REGION" \
+            --format='value(status.latestReadyRevisionName)')
+          echo "REV=$REV" >> "$GITHUB_ENV"
+
+      - name: Smoke Test
+        run: |
+          URL=$(gcloud run services describe "$SERVICE" \
+            --project="$PROJECT" \
+            --region="$REGION" \
+            --format='value(status.url)')
+
+          TOKEN=$(gcloud auth print-identity-token \
+            --impersonate-service-account="$DEPLOY_SA" \
+            --audiences="$URL")
+
+          python scripts/smoke.py "$URL" --token "$TOKEN" --out reports/cd/smoke_servicio.json
+          echo "URL=$URL" >> "$GITHUB_ENV"
+
+      - name: Resumen del despliegue
+        if: always()
+        run: |
+          jq -n --arg sha "$GITHUB_SHA" --arg digest "${DIGEST:-}" --arg rev "${REV:-}" --arg prev "${PREV:-}" \
+            --arg url "${URL:-}" --arg bundle "${{ vars.BUNDLE_SHA256 }}" --slurpfile m release/manifest.json \
+            '{commit: $sha, imagen: $digest, revision: $rev, revision_anterior: $prev, url: $url,
+              bundle_sha256: $bundle, modelo: $m[0].model_name, version: $m[0].model_version, run_id: $m[0].run_id}' \
+            > reports/cd/despliegue.json
+          {
+            echo "### Despliegue"
+            echo '```json'; cat reports/cd/despliegue.json; echo '```'
+            for f in reports/cd/smoke_*.json; do
+              [ -f "$f" ] && { echo "#### $(basename "$f")"; jq -r '.pruebas[] | "- \(if .ok then "OK" else "FALLA" end) \(.prueba): \(.detalle)"' "$f"; }
+            done
+            if [ -n "${PREV:-}" ]; then echo "Rollback: \`gcloud run services update-traffic $SERVICE --region $REGION --to-revisions $PREV=100\`"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cd-evidencias
+          path: reports/cd/

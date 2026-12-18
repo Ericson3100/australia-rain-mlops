@@ -1,0 +1,35 @@
+Despliegue manual de verificación (ruta del laboratorio, antes de automatizar con el CD)
+Fecha: 2026-12-17, desde WSL con gcloud 595.0.0
+
+Bundle: gs://project-042ac192-1daa-4d6b-b9c-release/releases/cd8fc8e1a60bae9586fa8ce23805bdf24b85b49df0f15de84bd762d6adf4694e.zip
+  descarga + sha256sum -c: OK; restore.py: modelo restaurado idéntico al original (sha 15c6574c…)
+Imagen: linux/amd64, 505 MB local, 164 MB comprimida en Artifact Registry
+  us-central1-docker.pkg.dev/project-042ac192-1daa-4d6b-b9c/mlops/rain-tomorrow-api@sha256:88d076d9f7e0f5975725018287031594e115ced84ffb64dedbc436466f742522
+Servicio: rain-tomorrow-api, us-central1, privado (--no-allow-unauthenticated)
+  cuenta de ejecución rain-runtime (sin roles), 1 GiB, 0-3 instancias, concurrencia 8
+  URL: https://rain-tomorrow-api-u2b3jpvfva-uc.a.run.app
+
+Smoke test:
+[OK] sin credenciales se rechaza: HTTP 403
+[OK] health: HTTP 200 en 204 ms
+[OK] versión del modelo: rain-tomorrow v1 sha 15c6574c7e93
+[OK] predicción válida: HTTP 200 Yes p=0.916
+[OK] entrada inválida rechazada: HTTP 422 campos ['Location', 'Humidity3pm']
+
+Carga controlada (12 solicitudes por escenario):
+workers  solicitudes  errores  tasa_error  req_s  lat_media_ms  lat_p50_ms  lat_p95_ms  lat_max_ms
+       1           12        0         0.0   7.26        137.71      133.89      161.55      161.55
+       4           12        0         0.0  22.59        165.50      153.92      256.01      256.01
+
+Prueba de rollback:
+  se desplegó una segunda revisión con la misma imagen y se devolvió el tráfico a la primera
+  gcloud run services update-traffic rain-tomorrow-api --region us-central1 --to-revisions rain-tomorrow-api-00001-x48=100
+REV1=rain-tomorrow-api-00001-x48 REV2=rain-tomorrow-api-00002-qls
+Traffic:
+  100% rain-tomorrow-api-00001-x48
+REVISION_NAME                    PERCENT
+['rain-tomorrow-api-00001-x48']  [100]
+[OK] predicción válida: HTTP 200 Yes p=0.916
+[OK] entrada inválida rechazada: HTTP 422 campos ['Location', 'Humidity3pm']
+  100% LATEST (currently rain-tomorrow-api-00002-qls)
+  después se volvió a la última revisión con --to-latest
