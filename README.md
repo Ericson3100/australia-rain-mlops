@@ -217,6 +217,17 @@ python scripts/smoke.py $URL --token "$(gcloud auth print-identity-token)"
 
 El smoke test comprueba que sin credenciales se rechace, `/health`, que la versión y el hash del modelo sean los del manifiesto, una predicción válida y una inválida (422).
 
+### Front contra Cloud Run
+
+La página del Taller 2 también puede usar el modelo desplegado. No se sube a la nube (sería una puerta pública al modelo): corre en local y su nginx pasa `/api/` a `gcloud run services proxy`, que firma cada solicitud con el token de quien tiene la sesión.
+
+```bash
+gcloud run services proxy rain-tomorrow-api --region us-central1 --port 8085
+docker compose -f docker-compose.nube.yml up      # http://127.0.0.1:3000
+```
+
+Las capturas y los registros de Cloud Run de esas solicitudes están en `reports/evidencias/nube/front_nube_*` y en la sección 11 de `11_nube.ipynb`.
+
 ### Rendimiento, concurrencia y costos
 
 Carga controlada contra Cloud Run, 12 solicitudes por escenario. La tabla es de la verificación manual (`reports/evidencias/nube/carga_cloud_run.csv`); `11_nube.ipynb` la repite con gráficas y da valores parecidos:
@@ -248,7 +259,7 @@ Mejora posible: desplegar la revisión nueva sin tráfico (`--no-traffic --tag c
 ### Evidencias
 
 - `11_nube.ipynb`: el recorrido completo ejecutado contra la nube.
-- `reports/evidencias/nube/`: despliegue manual de verificación, smoke test, carga, rollback y permisos de `rain-deployer`.
+- `reports/evidencias/nube/`: despliegue manual de verificación, smoke test, carga, rollback, permisos de `rain-deployer` y el front usando Cloud Run.
 - `reports/evidencias/cd/`: la corrida del CD desde GitHub, con enlaces a las corridas de CI y CD, digest, revisión y resultados del smoke test.
 
 ## Uso de IA generativa

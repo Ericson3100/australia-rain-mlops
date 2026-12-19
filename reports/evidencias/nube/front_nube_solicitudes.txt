@@ -1,0 +1,14 @@
+Solicitudes del front registradas por Cloud Run (Cloud Logging), 2026-12-19 UTC
+
+TIMESTAMP            REVISION_NAME                REQUEST_METHOD  REQUEST_URL  STATUS  LATENCY
+2026-12-19 01:18:38  rain-tomorrow-api-00005-z58  GET             health       200     0.005774980s
+2026-12-19 01:18:39  rain-tomorrow-api-00005-z58  POST            predict      200     0.063920712s
+2026-12-19 01:18:44  rain-tomorrow-api-00005-z58  POST            predict      200     0.013662248s
+2026-12-19 01:18:49  rain-tomorrow-api-00005-z58  POST            predict      422     0.006485059s
+
+Corresponden, en orden, a: estado del modelo al abrir la página, Sídney (lluvia), Alice Springs (seco) y
+humedad 3 pm = 140 (rechazada por el contrato). La latencia es la del contenedor; la que muestra el front
+(140-200 ms) suma la red y el proxy.
+
+Comando:
+gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.service_name="rain-tomorrow-api" AND httpRequest.requestUrl:*' --order asc
