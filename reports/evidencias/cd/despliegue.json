@@ -1,8 +1,8 @@
 {
-  "commit": "2e051b933f4240230c93bcc56d744c432e2e3c2e",
-  "imagen": "us-central1-docker.pkg.dev/project-042ac192-1daa-4d6b-b9c/mlops/rain-tomorrow-api@sha256:af9f94d63687ae50e12a6b6303dc82bc425b9e69e68618d3c8e7c0de2adee0e7",
-  "revision": "rain-tomorrow-api-00005-z58",
-  "revision_anterior": "rain-tomorrow-api-00004-q2q",
+  "commit": "ff80dee80b895b6e4d008c701a338fa854e650cb",
+  "imagen": "us-central1-docker.pkg.dev/project-042ac192-1daa-4d6b-b9c/mlops/rain-tomorrow-api@sha256:b118a089c43ed9d215eaac8634a68a8926181a55e0613e9e6b4860b12f141e98",
+  "revision": "rain-tomorrow-api-00006-jqg",
+  "revision_anterior": "rain-tomorrow-api-00005-z58",
   "url": "https://rain-tomorrow-api-u2b3jpvfva-uc.a.run.app",
   "bundle_sha256": "cd8fc8e1a60bae9586fa8ce23805bdf24b85b49df0f15de84bd762d6adf4694e",
   "modelo": "rain-tomorrow",
