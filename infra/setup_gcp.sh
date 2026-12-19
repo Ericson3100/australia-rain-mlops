@@ -60,9 +60,9 @@ gcloud artifacts repositories add-iam-policy-binding "$AR" --location "$REGION" 
 # puede asignar la cuenta de ejecución a la revisión, sin tener sus permisos
 gcloud iam service-accounts add-iam-policy-binding "$RUNTIME" --member "serviceAccount:$DEPLOYER" \
   --role roles/iam.serviceAccountUser >/dev/null
-# el smoke test pide un token de identidad a nombre de la misma cuenta de despliegue
+# el smoke test del laboratorio usa --impersonate-service-account sobre la misma cuenta, que pide getAccessToken
 gcloud iam service-accounts add-iam-policy-binding "$DEPLOYER" --member "serviceAccount:$DEPLOYER" \
-  --role roles/iam.serviceAccountOpenIdTokenCreator >/dev/null
+  --role roles/iam.serviceAccountTokenCreator >/dev/null
 # run.developer crea y actualiza el servicio, pero no puede cambiar quién lo invoca
 for role in roles/run.developer roles/run.invoker; do
   gcloud projects add-iam-policy-binding "$PROJECT" --member "serviceAccount:$DEPLOYER" --role "$role" --condition None >/dev/null

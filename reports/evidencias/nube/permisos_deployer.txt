@@ -13,5 +13,5 @@ Roles de rain-deployer:
   repositorio mlops:         roles/artifactregistry.writer
   cuenta rain-runtime:       roles/iam.serviceAccountUser
   proyecto:                  roles/run.developer, roles/run.invoker
-  sobre sí misma:            roles/iam.serviceAccountOpenIdTokenCreator
+  sobre sí misma:            roles/iam.serviceAccountTokenCreator (el smoke test se impersona a sí misma)
   identidad federada:        roles/iam.workloadIdentityUser solo para workflows de este repo en refs/heads/main
