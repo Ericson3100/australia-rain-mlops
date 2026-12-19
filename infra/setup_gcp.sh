@@ -1,6 +1,6 @@
 #!/bin/bash
 # Configura el proyecto de Google Cloud una sola vez. Es idempotente: se puede volver a correr.
-# Uso: bash infra/setup_gcp.sh <PROJECT_ID> [CORREO_DOCENTE]
+# Uso: bash infra/setup_gcp.sh <PROJECT_ID> [CORREO_CON_ACCESO]
 #
 # Sigue la ruta del laboratorio de la semana 3: bucket privado para el bundle, repositorio Docker en
 # Artifact Registry, una cuenta de ejecución sin roles y una de despliegue que GitHub Actions usa con
@@ -9,7 +9,7 @@
 set -euo pipefail
 
 PROJECT=${1:?Falta PROJECT_ID}
-DOCENTE=${2:-}
+INVOCADOR=${2:-}
 REGION=us-central1
 GH_REPO=Ericson3100/australia-rain-mlops
 BUCKET="$PROJECT-release"
@@ -67,8 +67,8 @@ gcloud iam service-accounts add-iam-policy-binding "$DEPLOYER" --member "service
 for role in roles/run.developer roles/run.invoker; do
   gcloud projects add-iam-policy-binding "$PROJECT" --member "serviceAccount:$DEPLOYER" --role "$role" --condition None >/dev/null
 done
-if [ -n "$DOCENTE" ]; then
-  gcloud projects add-iam-policy-binding "$PROJECT" --member "user:$DOCENTE" --role roles/run.invoker --condition None >/dev/null
+if [ -n "$INVOCADOR" ]; then
+  gcloud projects add-iam-policy-binding "$PROJECT" --member "user:$INVOCADOR" --role roles/run.invoker --condition None >/dev/null
 fi
 
 echo "== Entorno production y variables del repo (no son secretos)"
