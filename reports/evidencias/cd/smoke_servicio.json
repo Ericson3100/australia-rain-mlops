@@ -4,14 +4,14 @@
   "ok": true,
   "pruebas": [
     {
-      "prueba": "sin credenciales se rechaza",
+      "prueba": "servicio público responde",
       "ok": true,
-      "detalle": "HTTP 403"
+      "detalle": "HTTP 200"
     },
     {
       "prueba": "health",
       "ok": true,
-      "detalle": "HTTP 200 en 103 ms"
+      "detalle": "HTTP 200 en 54 ms"
     },
     {
       "prueba": "versión del modelo",
