@@ -8,7 +8,7 @@
 - URL: https://rain-tomorrow-api-u2b3jpvfva-uc.a.run.app
 - Bundle: `cd8fc8e1a60bae9586fa8ce23805bdf24b85b49df0f15de84bd762d6adf4694e`
 - Modelo: `rain-tomorrow` versión 1, run `dc9888b178eb42528143ef216962f91e`
-- Identidad autorizada: `rain-deployer` (identidad federada desde GitHub); servicio privado, se invoca con Run Invoker
+- Identidad del despliegue: `rain-deployer` (identidad federada desde GitHub). Acceso al servicio: abierto (`allUsers` con Run Invoker), con acuerdo del docente
 
 Smoke test del servicio:
 
