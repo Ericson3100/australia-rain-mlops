@@ -1,0 +1,32 @@
+{
+  "url": "https://rain-tomorrow-api-u2b3jpvfva-uc.a.run.app",
+  "model_version": "1",
+  "ok": true,
+  "pruebas": [
+    {
+      "prueba": "sin credenciales se rechaza",
+      "ok": true,
+      "detalle": "HTTP 403"
+    },
+    {
+      "prueba": "health",
+      "ok": true,
+      "detalle": "HTTP 200 en 103 ms"
+    },
+    {
+      "prueba": "versión del modelo",
+      "ok": true,
+      "detalle": "rain-tomorrow v1 sha 15c6574c7e93"
+    },
+    {
+      "prueba": "predicción válida",
+      "ok": true,
+      "detalle": "HTTP 200 Yes p=0.916"
+    },
+    {
+      "prueba": "entrada inválida rechazada",
+      "ok": true,
+      "detalle": "HTTP 422 campos ['Location', 'Humidity3pm']"
+    }
+  ]
+}
