@@ -143,12 +143,12 @@ flowchart LR
   subgraph Google Cloud
     F[(Cloud Storage<br/>bucket privado)]
     G[(Artifact Registry<br/>mlops)]
-    H[Cloud Run<br/>rain-tomorrow-api, privado]
+    H[Cloud Run<br/>rain-tomorrow-api]
   end
   C -- 11_nube.ipynb --> F
   E -- identidad federada --> F
   E -- imagen por digest --> G --> H
-  I[Docente con Run Invoker] -- token de identidad --> H
+  I[Docente / navegador] -- HTTPS --> H
 ```
 
 La parte híbrida está en que el entrenamiento, MLflow y el Registry se quedan en local y en la nube solo vive el servicio. Lo que los une es el bundle verificado: el CD no reentrena ni lee MLflow, solo baja el bundle por su hash, lo valida y lo mete en la imagen.
@@ -179,7 +179,7 @@ Linaje del bundle `cd8fc8e1…694e`: modelo `rain-tomorrow` v1, run `dc9888b178e
 3. Corre todas las pruebas.
 4. Construye la imagen `linux/amd64`, la publica en Artifact Registry y guarda el digest.
 5. Despliega en Cloud Run por digest, no por tag.
-6. Corre el smoke test contra la URL del servicio y deja un resumen con commit, digest, revisión, URL y el comando de rollback.
+6. Corre el smoke test (`--public`) contra la URL del servicio y deja un resumen con commit, digest, revisión, URL y el comando de rollback.
 
 Las variables están en el entorno `production` (no son secretos): `GCP_PROJECT`, `GCP_REGION`, `RELEASE_BUCKET`, `BUNDLE_SHA256`, `WIF_PROVIDER`, `DEPLOY_SA` y `RUNTIME_SA`. `infra/setup_gcp.sh` crea todo lo de Google Cloud y esas variables.
 
@@ -194,32 +194,39 @@ Permisos (mínimos para que el CD funcione):
 
 ### Servicio y acceso del docente
 
-El servicio es privado (`--no-allow-unauthenticated`): sin token responde 403. Para darle acceso al docente se le asigna Run Invoker a su cuenta de Google:
+El servicio se desplegó privado (`--no-allow-unauthenticated`, sin token respondía 403) y así se verificó en el despliegue manual y en el primer CD. Para la revisión, y con acuerdo del docente, se abrió a cualquiera dándole Run Invoker a `allUsers`:
 
 ```bash
-gcloud run services add-iam-policy-binding rain-tomorrow-api --region us-central1 \
-  --member user:<correo-del-docente> --role roles/run.invoker
+gcloud run services add-iam-policy-binding rain-tomorrow-api --region us-central1 --member allUsers --role roles/run.invoker
 ```
 
-Con eso puede llamarlo con su propio token, o abrir un proxy local y usar `/docs` en el navegador:
+Ahora se puede usar directamente desde el navegador: https://rain-tomorrow-api-u2b3jpvfva-uc.a.run.app/docs
 
 ```bash
 URL=https://rain-tomorrow-api-u2b3jpvfva-uc.a.run.app
-curl -H "Authorization: Bearer $(gcloud auth print-identity-token)" $URL/health
-gcloud run services proxy rain-tomorrow-api --region us-central1 --port 8080   # http://127.0.0.1:8080/docs
+curl $URL/health
 ```
+
+El gasto queda acotado por `--max-instances=3` y no hay datos sensibles en el servicio: solo recibe mediciones del clima y devuelve una probabilidad. Para volver a cerrarlo, sin redesplegar:
+
+```bash
+gcloud run services remove-iam-policy-binding rain-tomorrow-api --region us-central1 --member allUsers --role roles/run.invoker
+```
+
+Con el servicio privado, el acceso se da por persona con Run Invoker (`--member user:<correo>`) y se llama con `gcloud auth print-identity-token` o con `gcloud run services proxy`. El CD no toca la política de acceso, así que el cambio se mantiene entre despliegues.
 
 Smoke test (el mismo que corre el CD):
 
 ```bash
-python scripts/smoke.py $URL --token "$(gcloud auth print-identity-token)"
+python scripts/smoke.py $URL --public          # servicio abierto
+python scripts/smoke.py $URL --token "$(gcloud auth print-identity-token)"   # servicio privado
 ```
 
-El smoke test comprueba que sin credenciales se rechace, `/health`, que la versión y el hash del modelo sean los del manifiesto, una predicción válida y una inválida (422).
+El smoke test comprueba el acceso (con `--public`, que responda sin token; si no, que sin token se rechace), `/health`, que la versión y el hash del modelo sean los del manifiesto, una predicción válida y una inválida (422).
 
 ### Front contra Cloud Run
 
-La página del Taller 2 también puede usar el modelo desplegado. No se sube a la nube (sería una puerta pública al modelo): corre en local y su nginx pasa `/api/` a `gcloud run services proxy`, que firma cada solicitud con el token de quien tiene la sesión.
+La página del Taller 2 también puede usar el modelo desplegado. Corre en local y su nginx pasa `/api/` a `gcloud run services proxy`, que agrega el token de quien tiene la sesión; así funciona aunque el servicio sea privado.
 
 ```bash
 gcloud run services proxy rain-tomorrow-api --region us-central1 --port 8085

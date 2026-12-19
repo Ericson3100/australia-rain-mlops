@@ -1,7 +1,9 @@
 name: CD - release aprobado
 
 # Se lanza a mano desde main y corre en el entorno production. Restaura el bundle privado y lo verifica,
-# prueba, construye y publica la imagen, despliega en Cloud Run por digest y verifica el servicio privado.
+# prueba, construye y publica la imagen, despliega en Cloud Run por digest y verifica el servicio.
+# El acceso público (allUsers con Run Invoker) se dio a mano con acuerdo del docente; el deploy no toca
+# la política de acceso, así que se mantiene entre revisiones.
 # No hay rollback automático: si el smoke test falla, el workflow queda en rojo y el tráfico se devuelve a
 # la revisión anterior con el comando del README.
 on:
@@ -84,7 +86,6 @@ jobs:
             --min-instances=0 \
             --max-instances=3 \
             --concurrency=8 \
-            --no-allow-unauthenticated \
             --quiet
 
           REV=$(gcloud run services describe "$SERVICE" --project="$PROJECT" --region="$REGION" \
@@ -102,7 +103,7 @@ jobs:
             --impersonate-service-account="$DEPLOY_SA" \
             --audiences="$URL")
 
-          python scripts/smoke.py "$URL" --token "$TOKEN" --out reports/cd/smoke_servicio.json
+          python scripts/smoke.py "$URL" --token "$TOKEN" --public --out reports/cd/smoke_servicio.json
           echo "URL=$URL" >> "$GITHUB_ENV"
 
       - name: Resumen del despliegue
