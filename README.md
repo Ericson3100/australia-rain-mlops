@@ -24,6 +24,7 @@ Modelo en servicio: `rain-tomorrow` v1 (MLP), con PR-AUC 0.7425 en validación y
 | `08_registro_linaje.ipynb` | Verificación del dataset, registro en el Model Registry, linaje e integridad del artefacto |
 | `09_servicio_api.ipynb` | Contrato de entrada, pruebas y la misma inferencia en local y en el contenedor |
 | `10_dashboard.ipynb` | Dashboard con widgets que consume la API, y análisis de sensibilidad |
+| `11_nube.ipynb` | Bundle y su publicación en Cloud Storage, imagen, servicio en Cloud Run, smoke test, carga, corridas de CI/CD, permisos, rollback y costos |
 
 `src/` tiene las piezas del modelo (`features.py`, `pipeline.py`, `evaluation.py`). `app/` tiene la API, `tests/` las pruebas, `scripts/prepare_release.py` arma el release y `front/` tiene la página web. Los documentos están en `reports/`: `datos_data_card.md`, `model_selection.md` y `model_card.md`.
 
@@ -127,7 +128,7 @@ Las evidencias de build, ejecución y peticiones están en `reports/evidencias/`
 
 ## Nube (Taller 3)
 
-El servicio corre en Google Cloud Run, proyecto `project-042ac192-1daa-4d6b-b9c`, región `us-central1`. Sigue la ruta del laboratorio de la semana 3: release local, Cloud Storage, Artifact Registry y Cloud Run. Primero lo desplegué a mano y después con el CD.
+El servicio corre en Google Cloud Run, proyecto `project-042ac192-1daa-4d6b-b9c`, región `us-central1`. Sigue la ruta del laboratorio de la semana 3: release local, Cloud Storage, Artifact Registry y Cloud Run. Primero lo desplegué a mano y después con el CD. Todo el recorrido está ejecutado contra el servicio real en `11_nube.ipynb`.
 
 ```mermaid
 flowchart LR
@@ -144,7 +145,7 @@ flowchart LR
     G[(Artifact Registry<br/>mlops)]
     H[Cloud Run<br/>rain-tomorrow-api, privado]
   end
-  C -- publish_bundle.sh --> F
+  C -- 11_nube.ipynb --> F
   E -- identidad federada --> F
   E -- imagen por digest --> G --> H
   I[Docente con Run Invoker] -- token de identidad --> H
@@ -156,11 +157,10 @@ La parte híbrida está en que el entrenamiento, MLflow y el Registry se quedan 
 
 ```bash
 python scripts/bundle.py                       # dist/release-bundle.zip y release/bundle.json
-bash infra/publish_bundle.sh <PROJECT_ID>      # gs://<PROJECT_ID>-release/releases/<sha256>.zip
 python scripts/restore.py dist/release-bundle.zip
 ```
 
-El bundle tiene `model.skops`, `manifest.json`, `input_example.json` y `requirements-serving.lock`. El zip es determinista (fechas y permisos fijos), así que los mismos archivos dan siempre el mismo SHA256. `release/bundle.json` es lo que queda en git: el hash del bundle, el de cada archivo, la versión del modelo y el run.
+Las secciones 1 y 2 de `11_nube.ipynb` arman el bundle, lo publican en `gs://<PROJECT_ID>-release/releases/<sha256>.zip` si no está, lo bajan y lo restauran. El bundle tiene `model.skops`, `manifest.json`, `input_example.json` y `requirements-serving.lock`. El zip es determinista (fechas y permisos fijos), así que los mismos archivos dan siempre el mismo SHA256. `release/bundle.json` es lo que queda en git: el hash del bundle, el de cada archivo, la versión del modelo y el run.
 
 El bucket tiene acceso uniforme y bloqueo de acceso público. El objeto se sube con `--if-generation-match=0`, que impide reemplazar una versión ya publicada. Para recuperarlo hace falta una cuenta con lectura sobre el bucket; `restore.py` revisa el hash del zip, el de cada archivo y el del modelo contra el manifiesto, y si algo no coincide no escribe nada.
 
@@ -209,18 +209,17 @@ curl -H "Authorization: Bearer $(gcloud auth print-identity-token)" $URL/health
 gcloud run services proxy rain-tomorrow-api --region us-central1 --port 8080   # http://127.0.0.1:8080/docs
 ```
 
-Smoke test y carga:
+Smoke test (el mismo que corre el CD):
 
 ```bash
 python scripts/smoke.py $URL --token "$(gcloud auth print-identity-token)"
-python scripts/load_test.py $URL --token "$(gcloud auth print-identity-token)"
 ```
 
 El smoke test comprueba que sin credenciales se rechace, `/health`, que la versión y el hash del modelo sean los del manifiesto, una predicción válida y una inválida (422).
 
 ### Rendimiento, concurrencia y costos
 
-Carga controlada contra Cloud Run, 12 solicitudes por escenario (`reports/evidencias/nube/carga_cloud_run.csv`):
+Carga controlada contra Cloud Run, 12 solicitudes por escenario. La tabla es de la verificación manual (`reports/evidencias/nube/carga_cloud_run.csv`); `11_nube.ipynb` la repite con gráficas y da valores parecidos:
 
 | Workers | req/s | Latencia media | p95 | Errores |
 |---|---|---|---|---|
@@ -242,12 +241,13 @@ gcloud run revisions list --service rain-tomorrow-api --region us-central1
 gcloud run services update-traffic rain-tomorrow-api --region us-central1 --to-revisions <revision-anterior>=100
 ```
 
-No se reconstruye nada; solo cambia a qué revisión va el tráfico. Lo probé con dos revisiones (`reports/evidencias/nube/despliegue_manual.txt`).
+No se reconstruye nada; solo cambia a qué revisión va el tráfico. Lo probé en la verificación manual (`reports/evidencias/nube/despliegue_manual.txt`) y otra vez en la sección 8 de `11_nube.ipynb`, que pasa el tráfico a la revisión anterior, corre el smoke test y vuelve a la última.
 
 Mejora posible: desplegar la revisión nueva sin tráfico (`--no-traffic --tag candidata`), correr el smoke test en su URL etiquetada y pasarle el 100 % solo si pasa. Así una versión mala nunca recibe usuarios. No lo hice porque el laboratorio despliega al 100 % y verifica después, y con un solo usuario la diferencia es mínima.
 
 ### Evidencias
 
+- `11_nube.ipynb`: el recorrido completo ejecutado contra la nube.
 - `reports/evidencias/nube/`: despliegue manual de verificación, smoke test, carga, rollback y permisos de `rain-deployer`.
 - `reports/evidencias/cd/`: la corrida del CD desde GitHub, con enlaces a las corridas de CI y CD, digest, revisión y resultados del smoke test.
 
